@@ -1,0 +1,867 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!-- Пункт 6 из ревью: описание для поисковиков -->
+    <meta name="description" content="Барбершоп BLADE: мужские стрижки, борода и королевское бритьё. Онлайн-запись через WhatsApp и Telegram.">
+    <title>BLADE.BARBER — мужские стрижки и бритьё</title>
+
+    <!-- Пункт 6: иконка вкладки (favicon) — маленький SVG с ножницами, без внешних файлов -->
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%231a1a1a'/%3E%3Ctext x='32' y='44' font-size='34' text-anchor='middle' fill='%23d4a544'%3E%E2%9C%82%3C/text%3E%3C/svg%3E">
+
+    <style>
+        /* ============================================================
+           ПЕРЕМЕННЫЕ ЦВЕТОВ
+           Захочешь сменить палитру — правь только этот блок
+           ============================================================ */
+        :root {
+            --bg: #121212;        /* основной тёмный фон */
+            --bg-soft: #1a1a1a;   /* фон секций чуть светлее */
+            --card: #222222;      /* фон карточек */
+            --gold: #d4a544;      /* главный золотой */
+            --gold-dim: #a8823a;  /* приглушённое золото для рамок */
+            --text: #f0ead8;      /* основной текст (тёплый белый) */
+            --muted: #9a9484;     /* второстепенный текст */
+        }
+
+        /* ============================================================
+           БАЗА
+           ============================================================ */
+
+        /* Плавная прокрутка + отступ, чтобы шапка не закрывала заголовки */
+        html {
+            scroll-behavior: smooth;
+            scroll-padding-top: 90px;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Georgia, 'Times New Roman', serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.6;
+        }
+
+        h1, h2, h3, h4 {
+            font-family: 'Arial Black', Arial, sans-serif;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin: 0 0 15px;
+        }
+
+        p { margin: 0 0 15px; }
+
+        a {
+            color: var(--gold);
+            text-decoration: none;
+        }
+
+        img { max-width: 100%; display: block; }
+
+        /* Общий контейнер — центрирует содержимое секций */
+        .container {
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        /* Секция: единые вертикальные отступы */
+        .section {
+            padding: 80px 0;
+        }
+
+        /* Заголовок секции: золотая черта сверху и по центру */
+        .section-title {
+            text-align: center;
+            font-size: 32px;
+            margin-bottom: 50px;
+        }
+
+        .section-title::before {
+            content: '';
+            display: block;
+            width: 60px;
+            height: 3px;
+            background: var(--gold);
+            margin: 0 auto 20px;
+        }
+
+        /* ============================================================
+           КНОПКИ
+           ============================================================ */
+
+        /* Золотая кнопка. Без боковых отступов — их задаёт место,
+           где кнопка стоит, иначе она вылезает за рамки (была такая ошибка) */
+        .btn-gold {
+            display: inline-block;
+            background: var(--gold);
+            color: #1a1a1a;
+            font-family: 'Arial Black', Arial, sans-serif;
+            font-size: 15px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            padding: 15px 35px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: background 0.3s, transform 0.3s;
+        }
+
+        .btn-gold:hover {
+            background: #e5b95c;
+            transform: translateY(-2px);
+        }
+
+        /* Кнопки мессенджеров в контактах */
+        .btn-messenger {
+            display: block;
+            width: 100%;
+            padding: 15px;
+            border-radius: 4px;
+            text-align: center;
+            font-family: 'Arial Black', Arial, sans-serif;
+            text-transform: uppercase;
+            font-size: 14px;
+            letter-spacing: 1px;
+            transition: opacity 0.3s;
+        }
+
+        .btn-messenger:hover { opacity: 0.85; }
+
+        .btn-whatsapp { background: #25d366; color: #fff; }
+
+        .btn-telegram { background: #2aabee; color: #fff; }
+
+        /* ============================================================
+           ШАПКА (закреплена сверху)
+           ============================================================ */
+
+        .header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            background: rgba(18, 18, 18, 0.95);
+            border-bottom: 1px solid rgba(212, 165, 68, 0.3);
+            z-index: 100;
+        }
+
+        .header-inner {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 20px;
+            max-width: 1100px;
+            margin: 0 auto;
+        }
+
+        /* Логотип: слово BLADE золотое, остальное белое */
+        .logo {
+            font-family: 'Arial Black', Arial, sans-serif;
+            font-size: 22px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            color: var(--text);
+        }
+
+        .logo span { color: var(--gold); }
+
+        /* Меню: видно на компьютере, прячется на телефоне */
+        .nav-menu ul {
+            display: flex;
+            gap: 30px;
+            list-style: none;
+            margin: 0;
+            padding: 0;
+        }
+
+        .nav-menu a {
+            color: var(--text);
+            font-family: Arial, sans-serif;
+            font-size: 14px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            transition: color 0.3s;
+        }
+
+        .nav-menu a:hover { color: var(--gold); }
+
+        /* Пункт 2 из ревью: пятый пункт «Записаться» в меню — золотая ссылка */
+        .nav-menu a.nav-cta { color: var(--gold); font-weight: bold; }
+
+        /* Кнопка «Записаться» в шапке: видна на компьютере,
+           прячется на телефоне (там её дублируют меню и главный экран) */
+        .header .btn-gold {
+            padding: 10px 25px;
+            font-size: 13px;
+        }
+
+        /* Бургер-переключатель: чекбокс без дизайна, управляет меню */
+        .burger-toggle {
+            display: none;
+        }
+
+        .burger-label {
+            display: none;
+            cursor: pointer;
+            padding: 5px;
+        }
+
+        /* Три золотые полоски бургера */
+        .burger-label span {
+            display: block;
+            width: 26px;
+            height: 3px;
+            background: var(--gold);
+            margin: 5px 0;
+            border-radius: 2px;
+            transition: transform 0.3s, opacity 0.3s;
+        }
+
+        /* ============================================================
+           ГЛАВНЫЙ ЭКРАН
+           ============================================================ */
+
+        .hero {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            /* Тёмный градиент с золотым отливом — заглушка вместо фото */
+            background: linear-gradient(135deg, #0d0d0d 40%, #2a2013 75%, #3d2f14 100%);
+        }
+
+        .hero-content {
+            padding: 120px 0 60px;
+        }
+
+        .hero .eyebrow {
+            color: var(--gold);
+            font-family: Arial, sans-serif;
+            font-size: 14px;
+            text-transform: uppercase;
+            letter-spacing: 4px;
+        }
+
+        .hero h1 {
+            font-size: 52px;
+            line-height: 1.2;
+            margin: 15px 0 20px;
+        }
+
+        .hero h1 span { color: var(--gold); }
+
+        .hero p {
+            max-width: 520px;
+            font-size: 18px;
+            color: var(--muted);
+        }
+
+        .hero .btn-gold { margin-top: 10px; }
+
+        /* ============================================================
+           УСЛУГИ
+           ============================================================ */
+
+        /* Сетка карточек: на компьютере 3 колонки,
+           на планшете 2, на телефоне 1 (см. @media ниже) */
+        .services-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 25px;
+        }
+
+        .service-card {
+            background: var(--card);
+            border: 1px solid #2e2e2e;
+            border-top: 3px solid var(--gold);
+            border-radius: 6px;
+            padding: 30px;
+            transition: transform 0.3s, border-color 0.3s;
+        }
+
+        .service-card:hover {
+            transform: translateY(-5px);
+            border-color: var(--gold-dim);
+        }
+
+        .service-card h3 {
+            font-size: 18px;
+            color: var(--text);
+        }
+
+        .service-card .desc {
+            color: var(--muted);
+            font-size: 15px;
+            min-height: 48px;
+        }
+
+        /* Цена: золото + серая черта-заполнитель между названием и ценой */
+        .service-card .price {
+            margin-top: 15px;
+            padding-top: 15px;
+            border-top: 1px dashed var(--gold-dim);
+            font-size: 22px;
+            font-weight: bold;
+            color: var(--gold);
+        }
+
+        .service-card .price small {
+            color: var(--muted);
+            font-size: 13px;
+            font-weight: normal;
+        }
+
+        /* ============================================================
+           МАСТЕРА
+           ============================================================ */
+
+        .masters-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 25px;
+        }
+
+        .master-card {
+            background: var(--card);
+            border-radius: 6px;
+            overflow: hidden;
+            text-align: center;
+        }
+
+        /* Заглушка вместо фото: тёмный блок с инициалами.
+           Когда будут настоящие фото — замените блок на <img> */
+        .master-photo {
+            height: 260px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(160deg, #2a2a2a, #161616);
+            font-family: 'Arial Black', Arial, sans-serif;
+            font-size: 56px;
+            color: var(--gold);
+        }
+
+        .master-card .info {
+            padding: 20px;
+        }
+
+        .master-card h3 { font-size: 18px; }
+
+        .master-card .role {
+            color: var(--gold);
+            font-size: 13px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            font-family: Arial, sans-serif;
+        }
+
+        .master-card .exp {
+            color: var(--muted);
+            font-size: 14px;
+            margin-top: 8px;
+        }
+
+        /* ============================================================
+           ОТЗЫВЫ
+           ============================================================ */
+
+        .reviews-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 25px;
+        }
+
+        .review-card {
+            background: var(--card);
+            border: 1px solid #2e2e2e;
+            border-radius: 6px;
+            padding: 25px;
+        }
+
+        /* Звёзды рейтинга */
+        .stars {
+            color: var(--gold);
+            letter-spacing: 3px;
+            margin-bottom: 10px;
+        }
+
+        .review-card p {
+            font-size: 15px;
+            font-style: italic;
+            color: var(--text);
+        }
+
+        .review-card .author {
+            margin-top: 15px;
+            padding-top: 15px;
+            border-top: 1px solid #2e2e2e;
+            font-style: normal;
+            font-size: 14px;
+        }
+
+        .review-card .author strong {
+            color: var(--gold);
+            font-family: Arial, sans-serif;
+        }
+
+        .review-card .author span {
+            color: var(--muted);
+        }
+
+        /* ============================================================
+           КОНТАКТЫ
+           ============================================================ */
+
+        .contacts-wrap {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 40px;
+            align-items: start;
+        }
+
+        .contact-item {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 25px;
+            align-items: flex-start;
+        }
+
+        /* Золотой квадратик с иконкой-эмодзи */
+        .contact-icon {
+            width: 45px;
+            height: 45px;
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(212, 165, 68, 0.15);
+            border: 1px solid var(--gold-dim);
+            border-radius: 6px;
+            font-size: 20px;
+        }
+
+        .contact-item h4 {
+            font-size: 14px;
+            color: var(--gold);
+            margin-bottom: 4px;
+        }
+
+        .contact-item p {
+            margin: 0;
+            color: var(--text);
+            font-size: 16px;
+        }
+
+        /* Телефон и почта — кликабельные ссылки */
+        .contact-item a {
+            color: var(--text);
+            font-size: 16px;
+        }
+
+        .contact-item a:hover { color: var(--gold); }
+
+        /* Блок с кнопками мессенджеров */
+        .booking-box {
+            background: var(--card);
+            border: 1px solid var(--gold-dim);
+            border-radius: 8px;
+            padding: 35px;
+        }
+
+        .booking-box h3 {
+            text-align: center;
+            font-size: 22px;
+        }
+
+        .booking-box .hint {
+            text-align: center;
+            color: var(--muted);
+            font-size: 14px;
+            margin-bottom: 25px;
+        }
+
+        .booking-box .btn-messenger {
+            margin-bottom: 15px;
+        }
+
+        .booking-box .btn-messenger:last-child {
+            margin-bottom: 0;
+        }
+
+        /* ============================================================
+           ПОДВАЛ
+           ============================================================ */
+
+        .footer {
+            background: var(--bg-soft);
+            border-top: 1px solid rgba(212, 165, 68, 0.3);
+            padding: 30px 0;
+            text-align: center;
+            color: var(--muted);
+            font-size: 14px;
+        }
+
+        .footer .logo { font-size: 18px; display: inline-block; margin-bottom: 10px; }
+
+        /* ============================================================
+           АДАПТИВНОСТЬ
+           ============================================================ */
+
+        /* Планшет: две колонки */
+        @media (max-width: 900px) {
+            .services-grid,
+            .masters-grid,
+            .reviews-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        /* Телефон: одна колонка + бургер-меню */
+        @media (max-width: 768px) {
+            .section { padding: 60px 0; }
+            .section-title { font-size: 26px; }
+            .hero h1 { font-size: 36px; }
+
+            /* Прячем меню и кнопку шапки — им на смену приходит бургер */
+            .nav-menu {
+                position: absolute;
+                top: 100%;
+                left: 0;
+                width: 100%;
+                background: #161616;
+                border-top: 1px solid rgba(212, 165, 68, 0.3);
+                /* Меню сложено, пока бургер не нажат */
+                max-height: 0;
+                overflow: hidden;
+                transition: max-height 0.4s ease;
+            }
+
+            .header .btn-gold { display: none; }
+
+            .burger-label { display: block; }
+
+            /* Когда чекбокс отмечен — меню раскрывается */
+            .burger-toggle:checked ~ .nav-menu {
+                max-height: 400px;
+            }
+
+            /* Меню в столбик, ссылки во всю ширину — удобнее тыкать пальцем */
+            .nav-menu ul {
+                flex-direction: column;
+                gap: 0;
+                padding: 10px 20px;
+            }
+
+            .nav-menu li { border-bottom: 1px solid #2a2a2a; }
+
+            .nav-menu li:last-child { border-bottom: none; }
+
+            .nav-menu a {
+                display: block;
+                padding: 15px 0;
+            }
+
+            /* Анимация полосок в крестик, пока меню открыто */
+            .burger-toggle:checked ~ .burger-label span:nth-child(1) {
+                transform: translateY(8px) rotate(45deg);
+            }
+
+            .burger-toggle:checked ~ .burger-label span:nth-child(2) {
+                opacity: 0;
+            }
+
+            .burger-toggle:checked ~ .burger-label span:nth-child(3) {
+                transform: translateY(-8px) rotate(-45deg);
+            }
+
+            .services-grid,
+            .masters-grid,
+            .reviews-grid,
+            .contacts-wrap {
+                grid-template-columns: 1fr;
+            }
+
+            .master-photo { height: 220px; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ============================================================
+         ШАПКА
+         ============================================================ -->
+    <header class="header">
+        <div class="header-inner">
+
+            <a href="#hero" class="logo">BLADE<span>.BARBER</span></a>
+
+            <!-- Чекбокс управляет бургер-меню без JavaScript.
+                 Клик по чекбоксу открывает меню, клик по пункту — закрывает (см. скрипт внизу) -->
+            <input type="checkbox" id="burger-toggle" class="burger-toggle">
+
+            <!-- Пункт 2 из ревью: в меню 5 пунктов, включая «Записаться» -->
+            <nav class="nav-menu" id="nav-menu">
+                <ul>
+                    <li><a href="#services">Услуги</a></li>
+                    <li><a href="#masters">Мастера</a></li>
+                    <li><a href="#reviews">Отзывы</a></li>
+                    <li><a href="#contacts">Контакты</a></li>
+                    <li><a href="#contacts" class="nav-cta">Записаться</a></li>
+                </ul>
+            </nav>
+
+            <!-- Кнопка видна только на компьютере -->
+            <a href="#contacts" class="btn-gold">Записаться</a>
+
+            <!-- Бургер: три полоски, виден только на телефоне -->
+            <label for="burger-toggle" class="burger-label">
+                <span></span>
+                <span></span>
+                <span></span>
+            </label>
+
+        </div>
+    </header>
+
+    <!-- ============================================================
+         ГЛАВНЫЙ ЭКРАН
+         ============================================================ -->
+    <section class="hero" id="hero">
+        <div class="container hero-content">
+            <p class="eyebrow">Барбершоп</p>
+            <h1>Стрижка, после которой <span>тебя запомнят</span></h1>
+            <p>Опытные барберы, точные линии и атмосфера, в которой хочется остаться. Приходи за стрижкой — уходишь с уверенностью.</p>
+            <a href="#contacts" class="btn-gold">Записаться</a>
+        </div>
+    </section>
+
+    <!-- ============================================================
+         УСЛУГИ И ЦЕНЫ
+         ============================================================ -->
+    <section class="section" id="services">
+        <div class="container">
+            <h2 class="section-title">Услуги и цены</h2>
+
+            <div class="services-grid">
+
+                <div class="service-card">
+                    <h3>Мужская стрижка</h3>
+                    <p class="desc">Стрижка любой сложности с мытьём головы и укладкой.</p>
+                    <div class="price">1 200 ₽ <small>/ 60 мин</small></div>
+                </div>
+
+                <div class="service-card">
+                    <h3>Стрижка машинкой</h3>
+                    <p class="desc">Одна длина по всей голове — быстро и аккуратно.</p>
+                    <div class="price">700 ₽ <small>/ 30 мин</small></div>
+                </div>
+
+                <div class="service-card">
+                    <h3>Оформление бороды</h3>
+                    <p class="desc">Форма, контур и уход за бородой опасной бритвой.</p>
+                    <div class="price">900 ₽ <small>/ 45 мин</small></div>
+                </div>
+
+                <div class="service-card">
+                    <h3>Королевское бритьё</h3>
+                    <p class="desc">Классика: горячее полотенце и опасная бритва.</p>
+                    <div class="price">1 500 ₽ <small>/ 60 мин</small></div>
+                </div>
+
+                <div class="service-card">
+                    <h3>Стрижка + борода</h3>
+                    <p class="desc">Комплекс: стрижка и оформление бороды со скидкой.</p>
+                    <div class="price">1 800 ₽ <small>/ 90 мин</small></div>
+                </div>
+
+                <div class="service-card">
+                    <h3>Детская стрижка</h3>
+                    <p class="desc">Аккуратно и без слёз — для ребят до 12 лет.</p>
+                    <div class="price">800 ₽ <small>/ 45 мин</small></div>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- ============================================================
+         МАСТЕРА
+         ============================================================ -->
+    <section class="section" id="masters" style="background: var(--bg-soft);">
+        <div class="container">
+            <h2 class="section-title">Наши мастера</h2>
+
+            <div class="masters-grid">
+
+                <!-- Заглушки вместо фото: инициалы на тёмном фоне.
+                     Для реального сайта замените на фото мастеров -->
+                <div class="master-card">
+                    <div class="master-photo">АК</div>
+                    <div class="info">
+                        <h3>Артур</h3>
+                        <p class="role">Топ-барбер</p>
+                        <p class="exp">Фейды, бороды, опасная бритва</p>
+                    </div>
+                </div>
+
+                <div class="master-card">
+                    <div class="master-photo">МХ</div>
+                    <div class="info">
+                        <h3>Магомед</h3>
+                        <p class="role">Барбер</p>
+                        <p class="exp">Классические и спортивные стрижки</p>
+                    </div>
+                </div>
+
+                <div class="master-card">
+                    <div class="master-photo">ТИ</div>
+                    <div class="info">
+                        <h3>Тимур</h3>
+                        <p class="role">Барбер</p>
+                        <p class="exp">Детские стрижки и машинные техники</p>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- ============================================================
+         ОТЗЫВЫ
+         Внимание: для демонстрационного макета отзывы вымышленные.
+         На живом сайте реального клиента публиковать их нельзя —
+         нужны настоящие отзывы с согласия клиентов.
+         ============================================================ -->
+    <section class="section" id="reviews">
+        <div class="container">
+            <h2 class="section-title">Отзывы</h2>
+
+            <div class="reviews-grid">
+
+                <div class="review-card">
+                    <div class="stars">★★★★★</div>
+                    <p>«Лучший фейд в городе. Прихожу третий раз, ни разу не подвели.»</p>
+                    <div class="author"><strong>Ислам</strong> <span>— постоянный клиент</span></div>
+                </div>
+
+                <div class="review-card">
+                    <div class="stars">★★★★★</div>
+                    <p>«Атмосфера — как в барбершопах из кино. Кофе, музыка, всё на уровне.»</p>
+                    <div class="author"><strong>Расул</strong> <span>— клиент с 2024 года</span></div>
+                </div>
+
+                <div class="review-card">
+                    <div class="stars">★★★★★</div>
+                    <p>«Сына теперь никуда не оттащишь от барбера. Спасибо за терпение!»</p>
+                    <div class="author"><strong>Аминат</strong> <span>— мама маленького клиента</span></div>
+                </div>
+
+                <div class="review-card">
+                    <div class="stars">★★★★☆</div>
+                    <p>«Королевское бритьё — отдельное удовольствие. Кожа как у младенца.»</p>
+                    <div class="author"><strong>Денис</strong> <span>— клиент</span></div>
+                </div>
+
+                <div class="review-card">
+                    <div class="stars">★★★★★</div>
+                    <p>«Впервые нашёл барбера, который слушает, а не стрижёт на свой вкус.»</p>
+                    <div class="author"><strong>Мурад</strong> <span>— клиент</span></div>
+                </div>
+
+                <div class="review-card">
+                    <div class="stars">★★★★★</div>
+                    <p>«Записался в тот же день, сделал стрижку и бороду. Всё чётко.»</p>
+                    <div class="author"><strong>Хамзат</strong> <span>— клиент</span></div>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- ============================================================
+         КОНТАКТЫ И ЗАПИСЬ
+         Перед показом реальному клиенту замените заглушки:
+         - номер телефона (три места: tel-ссылка, WhatsApp, текст)
+         - ник в Telegram
+         - адрес
+         Все места помечены комментарием ЗАМЕНИТЬ.
+         ============================================================ -->
+    <section class="section" id="contacts" style="background: var(--bg-soft);">
+        <div class="container">
+            <h2 class="section-title">Контакты и запись</h2>
+
+            <div class="contacts-wrap">
+
+                <!-- Левая колонка: как нас найти -->
+                <div>
+                    <div class="contact-item">
+                        <div class="contact-icon">📍</div>
+                        <div>
+                            <h4>Адрес</h4>
+                            <p>ул. Примерная, 1 <!-- ЗАМЕНИТЬ на реальный адрес --></p>
+                        </div>
+                    </div>
+
+                    <div class="contact-item">
+                        <div class="contact-icon">📞</div>
+                        <div>
+                            <h4>Телефон</h4>
+                            <p><a href="tel:+79990000000">+7 (999) 000-00-00</a> <!-- ЗАМЕНИТЬ номер --></p>
+                        </div>
+                    </div>
+
+                    <div class="contact-item">
+                        <div class="contact-icon">🕒</div>
+                        <div>
+                            <h4>Часы работы</h4>
+                            <p>Ежедневно с 10:00 до 21:00</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Правая колонка: запись через мессенджеры -->
+                <div class="booking-box">
+                    <h3>Онлайн-запись</h3>
+                    <p class="hint">Напишите нам — подберём свободного мастера и время</p>
+
+                    <!-- ЗАМЕНИТЬ номер телефона на реальный -->
+                    <a class="btn-messenger btn-whatsapp" href="https://wa.me/79990000000" target="_blank">Написать в WhatsApp</a>
+
+                    <!-- ЗАМЕНИТЬ username на реальный ник -->
+                    <a class="btn-messenger btn-telegram" href="https://t.me/username" target="_blank">Написать в Telegram</a>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- ============================================================
+         ПОДВАЛ
+         ============================================================ -->
+    <footer class="footer">
+        <div class="container">
+            <span class="logo">BLADE<span>.BARBER</span></span>
+            <p>© 2026 Барбершоп. Все права защищены.</p>
+        </div>
+    </footer>
+
+    <script>
+        // Пункт 1 из ревью: бургер-меню закрывается после клика на пункт меню.
+        // Находим все ссылки внутри меню и снимаем галочку с чекбокса —
+        // меню складывается, а страница плавно прокручивается к разделу.
+        var menuLinks = document.querySelectorAll('#nav-menu a');
+
+        for (var i = 0; i < menuLinks.length; i++) {
+            menuLinks[i].addEventListener('click', function () {
+                document.getElementById('burger-toggle').checked = false;
+            });
+        }
+    </script>
+
+</body>
+</html>
